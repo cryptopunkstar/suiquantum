@@ -4,125 +4,102 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Sui Devnet · Testeur Post-Quantique (ML-DSA-65) — Connexion Durcie</title>
+  <title>Sui Devnet · Testeur Post-Quantique (ML-DSA-65)</title>
   <style>
     :root {
-      --sui-abyss: #030F1C;
-      --sui-surface: rgba(12, 25, 44, 0.86);
-      --sui-border: rgba(77, 162, 255, 0.26);
-      --sui-text: #eef5ff;
-      --sui-muted: #98b0cf;
-      --sui-blue: #4DA2FF;
-      --sui-pink: #FE8BC2;
-      --sui-ok: #2dd4bf;
-      --sui-warn: #fbbf24;
-      --sui-err: #f87171;
+      --bg: #030F1C;
+      --card: #0c192c;
+      --border: rgba(77, 162, 255, 0.25);
+      --text: #eef5ff;
+      --muted: #98b0cf;
+      --blue: #4DA2FF;
+      --pink: #FE8BC2;
+      --ok: #2dd4bf;
+      --warn: #fbbf24;
+      --err: #f87171;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--sans);
-      background: radial-gradient(circle at 80% 0%, rgba(77,162,255,0.16), var(--sui-abyss) 55%);
-      color: var(--sui-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(77,162,255,0.14), var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
       padding: 28px 16px 72px;
       line-height: 1.6;
     }
-    .container { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     header, .card {
-      background: var(--sui-surface);
-      border: 1px solid var(--sui-border);
-      border-radius: 18px;
-      padding: 20px 22px;
-      backdrop-filter: blur(12px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
     }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    h1 { font-size: 1.3rem; font-weight: 800; }
-    h2 { font-size: 1.04rem; margin-bottom: 10px; }
-    .subtitle, .small { color: var(--sui-muted); font-size: 0.86rem; }
-    .badge {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-      background: rgba(45, 212, 191, 0.14); color: var(--sui-ok); border: 1px solid rgba(45, 212, 191, 0.4);
-    }
+    h1 { font-size: 1.25rem; }
+    h2 { font-size: 1rem; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button {
-      border: none; border-radius: 12px; padding: 11px 18px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--sui-blue), var(--sui-pink)); color: #03101e; }
-    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--sui-text); border: 1px solid var(--sui-border); }
-    .btn-danger { background: rgba(248,113,113,0.16); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); }
+    .primary { background: linear-gradient(135deg, var(--blue), var(--pink)); color: #03101e; }
+    .secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
     textarea {
-      width: 100%; margin: 10px 0 12px; padding: 12px; border-radius: 12px;
-      background: rgba(3,15,28,0.85); border: 1px solid var(--sui-border); color: var(--sui-text); font-family: inherit;
+      width: 100%; margin: 10px 0; padding: 12px; border-radius: 10px;
+      background: #061120; border: 1px solid var(--border); color: var(--text); font-family: inherit;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
-    .stat { background: rgba(3,15,28,0.7); border: 1px solid var(--sui-border); border-radius: 12px; padding: 12px; }
-    .stat-label { font-size: 0.72rem; text-transform: uppercase; color: var(--sui-muted); }
-    .stat-value { font-family: var(--mono); font-size: 0.9rem; font-weight: 700; margin-top: 4px; word-break: break-all; }
-    .mono-box {
-      margin-top: 8px; padding: 12px; border-radius: 12px; background: rgba(3,15,28,0.9);
-      border: 1px solid var(--sui-border); font-family: var(--mono); font-size: 0.8rem; word-break: break-all; max-height: 170px; overflow-y: auto;
+    .mono {
+      margin-top: 8px; padding: 12px; border-radius: 10px; background: #061120;
+      border: 1px solid var(--border); font-family: var(--mono); font-size: 0.8rem; word-break: break-all;
     }
-    .status { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; display: none; }
+    .status { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; display: none; }
     .status.show { display: block; }
-    .status.ok { background: rgba(45,212,191,0.14); border: 1px solid rgba(45,212,191,0.4); color: #99f6e4; }
-    .status.warn { background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.4); color: #fde68a; }
-    .status.err { background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.4); color: #fecaca; }
+    .ok { background: rgba(45,212,191,0.14); color: #99f6e4; border: 1px solid rgba(45,212,191,0.35); }
+    .warn { background: rgba(251,191,36,0.14); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
+    .err { background: rgba(248,113,113,0.14); color: #fecaca; border: 1px solid rgba(248,113,113,0.35); }
     .hidden { display: none; }
-    a { color: var(--sui-blue); }
+    a { color: var(--blue); }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
       <div>
-        <h1>Sui Post-Quantum · Connexion Slush Durcie</h1>
-        <p class="subtitle">Vérification stricte d’origine, filtre Slush &amp; défi anti-rejeu sur <strong>sui:devnet</strong>.</p>
+        <h1>Sui Devnet · Testeur Post-Quantique (ML-DSA-65)</h1>
+        <p class="muted">Connexion standard Slush (sans signature automatique au login).</p>
       </div>
-      <span class="badge" id="secBadge">Sécurité : vérification…</span>
+      <span class="muted">Réseau : <code>sui:devnet</code></span>
     </header>
 
     <section class="card">
-      <h2>1. Connexion authentifiée (sans usurpation)</h2>
+      <h2>1. Connexion Slush</h2>
       <div class="row">
-        <button id="connectBtn" class="btn-primary">Connexion sécurisée Slush</button>
-        <button id="disconnectBtn" class="btn-danger hidden">Déconnecter</button>
-        <span id="walletHint" class="small">Recherche d’un wallet Slush vérifié…</span>
+        <button id="connectBtn" class="primary">Connecter Slush</button>
+        <button id="disconnectBtn" class="secondary hidden">Déconnecter</button>
+        <span id="walletHint" class="muted">Détection en cours…</span>
       </div>
-      <div id="accountInfo" class="grid hidden">
-        <div class="stat"><div class="stat-label">Wallet</div><div class="stat-value" id="walletName">-</div></div>
-        <div class="stat"><div class="stat-label">Adresse</div><div class="stat-value" id="accountAddress">-</div></div>
-        <div class="stat"><div class="stat-label">Session / Nonce</div><div class="stat-value" id="sessionNonce">-</div></div>
-      </div>
+      <div id="accountBox" class="mono hidden"></div>
       <div id="connectStatus" class="status"></div>
     </section>
 
     <section class="card">
-      <h2>2. Signature ML-DSA-65 (Devnet)</h2>
-      <p class="small">La signature est liée à l’origine courante et à un horodatage pour limiter le rejeu.</p>
-      <textarea id="messageInput" rows="3">Test ML-DSA-65 sur Sui Devnet</textarea>
+      <h2>2. Signature de test (ML-DSA-65)</h2>
+      <textarea id="msgInput" rows="3">Test signature post-quantique ML-DSA-65 sur Sui Devnet</textarea>
       <div class="row">
-        <button id="signBtn" class="btn-primary" disabled>Signer avec défi</button>
-        <button id="copyBtn" class="btn-secondary hidden">Copier</button>
+        <button id="signBtn" class="primary" disabled>Signer le message</button>
+        <button id="challengeBtn" class="secondary" disabled>Signer un défi horodaté (optionnel)</button>
       </div>
       <div id="signStatus" class="status"></div>
-      <div id="sigResults" class="hidden">
-        <div class="grid">
-          <div class="stat"><div class="stat-label">Schéma</div><div class="stat-value" id="schemeVal">-</div></div>
-          <div class="stat"><div class="stat-label">Taille</div><div class="stat-value" id="lenVal">-</div></div>
-          <div class="stat"><div class="stat-label">Flag</div><div class="stat-value" id="flagVal">-</div></div>
-        </div>
-        <div id="sigOut" class="mono-box"></div>
-      </div>
+      <div id="sigBox" class="mono hidden"></div>
     </section>
 
     <section class="card">
-      <h2>3. Rappel rapide (Slush &amp; Faucet)</h2>
-      <p class="small">
+      <h2>3. Prérequis rapides</h2>
+      <p class="muted">
         Wallet : <a href="https://chromewebstore.google.com/detail/slush-%E2%80%94-a-sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil" target="_blank" rel="noopener noreferrer">Slush</a> ·
-        Faucet : <a href="https://faucet.sui.io/?network=devnet" target="_blank" rel="noopener noreferrer">Devnet Faucet</a>.
+        Faucet : <a href="https://faucet.sui.io/?network=devnet" target="_blank" rel="noopener noreferrer">faucet.sui.io/?network=devnet</a>.
         Active <strong>Developer Mode</strong> puis <strong>Devnet</strong> dans Slush.
       </p>
     </section>
@@ -132,204 +109,107 @@
     const wallets = [];
     let activeWallet = null;
     let activeAccount = null;
-    let currentNonce = null;
-    let unsubEvents = null;
-    let busy = false;
 
     const connectBtn = document.getElementById("connectBtn");
     const disconnectBtn = document.getElementById("disconnectBtn");
     const signBtn = document.getElementById("signBtn");
-    const copyBtn = document.getElementById("copyBtn");
+    const challengeBtn = document.getElementById("challengeBtn");
     const walletHint = document.getElementById("walletHint");
-    const secBadge = document.getElementById("secBadge");
+    const accountBox = document.getElementById("accountBox");
+    const sigBox = document.getElementById("sigBox");
 
-    function setStatus(el, msg, type) {
-      el.textContent = String(msg);
-      el.className = `status show ${type}`;
-    }
-
-    function isSecureContextOk() {
-      const inIframe = window.self !== window.top;
-      const isHttpsOrLocal =
-        window.isSecureContext ||
-        location.hostname === "localhost" ||
-        location.hostname === "127.0.0.1";
-      if (inIframe) {
-        secBadge.textContent = "Bloqué : iframe";
-        secBadge.style.color = "var(--sui-err)";
-        return false;
-      }
-      if (!isHttpsOrLocal) {
-        secBadge.textContent = "Alerte : non-HTTPS";
-        secBadge.style.color = "var(--sui-warn)";
-        return false;
-      }
-      secBadge.textContent = "Origine vérifiée";
-      return true;
-    }
-
-    function randomHex(bytes = 16) {
-      const arr = new Uint8Array(bytes);
-      crypto.getRandomValues(arr);
-      return [...arr].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function isTrustedSlush(wallet) {
-      if (!wallet || typeof wallet.name !== "string") return false;
-      const nameOk = /\bslush\b/i.test(wallet.name.trim());
-      const f = wallet.features || {};
-      return nameOk && Boolean(f["standard:connect"]) && Boolean(f["sui:signPersonalMessage"]);
+    function setStatus(el, msg, cls) {
+      el.textContent = msg;
+      el.className = `status show ${cls}`;
     }
 
     function registerWallet(wallet) {
       if (!wallet || wallets.includes(wallet)) return;
       wallets.push(wallet);
-      const trusted = wallets.find(isTrustedSlush);
-      walletHint.textContent = trusted
-        ? `Wallet vérifié : ${trusted.name}`
-        : "Aucun wallet Slush officiel détecté (les extensions non reconnues sont ignorées).";
+      const slush = wallets.find((w) => /slush/i.test(w.name || ""));
+      walletHint.textContent = slush
+        ? `Détecté : ${slush.name}`
+        : `${wallets.length} wallet(s) détecté(s).`;
     }
 
     window.addEventListener("wallet-standard:register-wallet", (e) => e.detail({ register: registerWallet }));
     window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: { register: registerWallet } }));
 
-    function resetSession(reason = "Session fermée.") {
-      if (typeof unsubEvents === "function") {
-        try { unsubEvents(); } catch (_) {}
-        unsubEvents = null;
-      }
-      activeWallet = null;
-      activeAccount = null;
-      currentNonce = null;
-      document.getElementById("accountInfo").classList.add("hidden");
-      document.getElementById("sigResults").classList.add("hidden");
-      disconnectBtn.classList.add("hidden");
-      copyBtn.classList.add("hidden");
-      connectBtn.disabled = false;
-      connectBtn.textContent = "Connexion sécurisée Slush";
-      signBtn.disabled = true;
-      setStatus(document.getElementById("connectStatus"), reason, "warn");
+    function pickWallet() {
+      return (
+        wallets.find((w) => /slush/i.test(w.name || "")) ||
+        wallets.find((w) => w.features && w.features["standard:connect"]) ||
+        null
+      );
     }
 
     connectBtn.addEventListener("click", async () => {
-      if (busy) return;
       const st = document.getElementById("connectStatus");
-      if (!isSecureContextOk()) {
-        return setStatus(st, "Connexion bloquée : contexte non sécurisé ou embarqué en iframe.", "err");
-      }
-      const wallet = wallets.find(isTrustedSlush);
-      if (!wallet) {
-        return setStatus(st, "Slush officiel non détecté. Connexion refusée par sécurité.", "err");
-      }
+      const wallet = pickWallet();
+      if (!wallet) return setStatus(st, "Aucun wallet compatible détecté.", "err");
 
-      busy = true;
-      connectBtn.disabled = true;
       try {
         const res = await wallet.features["standard:connect"].connect();
         const acct = res?.accounts?.[0];
-        if (!acct?.address || !/^0x[0-9a-fA-F]{64}$/.test(acct.address)) {
-          throw new Error("Adresse de compte invalide.");
-        }
-        const chains = acct.chains || [];
-        if (chains.length && !chains.includes("sui:devnet")) {
-          throw new Error("Le compte n'est pas configuré sur sui:devnet.");
-        }
-
-        // Défi anti-rejeu (preuve de contrôle de la session)
-        const nonce = randomHex(16);
-        const challenge = [
-          `Connexion sécurisée — ${location.origin}`,
-          `Adresse: ${acct.address}`,
-          `Réseau: sui:devnet`,
-          `Nonce: ${nonce}`,
-          `Timestamp: ${new Date().toISOString()}`
-        ].join("\n");
-
-        await wallet.features["sui:signPersonalMessage"].signPersonalMessage({
-          message: new TextEncoder().encode(challenge),
-          account: acct,
-        });
-
+        if (!acct?.address) throw new Error("Aucun compte retourné.");
         activeWallet = wallet;
         activeAccount = acct;
-        currentNonce = nonce;
 
-        if (wallet.features["standard:events"]?.on) {
-          unsubEvents = wallet.features["standard:events"].on("change", ({ accounts }) => {
-            if (!accounts?.length || accounts[0].address !== activeAccount.address) {
-              resetSession("Compte modifié dans Slush : session révoquée.");
-            }
-          });
-        }
-
-        document.getElementById("walletName").textContent = wallet.name;
-        document.getElementById("accountAddress").textContent = acct.address;
-        document.getElementById("sessionNonce").textContent = nonce.slice(0, 12) + "…";
-        document.getElementById("accountInfo").classList.remove("hidden");
+        accountBox.textContent = `Wallet: ${wallet.name}\nAdresse: ${acct.address}\nChains: ${(acct.chains || []).join(", ") || "non précisé"}`;
+        accountBox.classList.remove("hidden");
         disconnectBtn.classList.remove("hidden");
-        connectBtn.textContent = "Authentifié";
+        connectBtn.disabled = true;
+        connectBtn.textContent = "Connecté";
         signBtn.disabled = false;
-        setStatus(st, "Connexion vérifiée avec défi anti-rejeu.", "ok");
+        challengeBtn.disabled = false;
+        setStatus(st, "Connexion établie sans signature forcée.", "ok");
       } catch (err) {
-        resetSession(`Connexion refusée : ${err?.message || "erreur"}`);
-      } finally {
-        busy = false;
+        setStatus(st, `Connexion refusée : ${err?.message || err}`, "err");
       }
     });
 
     disconnectBtn.addEventListener("click", async () => {
       try { await activeWallet?.features?.["standard:disconnect"]?.disconnect(); } catch (_) {}
-      resetSession("Déconnecté proprement.");
+      activeWallet = null;
+      activeAccount = null;
+      accountBox.classList.add("hidden");
+      sigBox.classList.add("hidden");
+      disconnectBtn.classList.add("hidden");
+      connectBtn.disabled = false;
+      connectBtn.textContent = "Connecter Slush";
+      signBtn.disabled = true;
+      challengeBtn.disabled = true;
+      setStatus(document.getElementById("connectStatus"), "Déconnecté.", "warn");
     });
 
-    function b64ToBytes(b64) {
-      const bin = atob(b64);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-
-    signBtn.addEventListener("click", async () => {
-      if (busy || !activeWallet || !activeAccount || !currentNonce) return;
+    async function signText(text) {
       const st = document.getElementById("signStatus");
-      const raw = document.getElementById("messageInput").value.trim().slice(0, 500);
-      if (!raw) return setStatus(st, "Message vide.", "warn");
+      const feat = activeWallet?.features?.["sui:signPersonalMessage"] || activeWallet?.features?.["sui:signMessage"];
+      if (!feat || !activeAccount) return setStatus(st, "Signature non disponible.", "err");
 
-      busy = true;
-      signBtn.disabled = true;
       try {
-        const payload = `[origin=${location.origin}][nonce=${currentNonce}][ts=${Date.now()}] ${raw}`;
-        const res = await activeWallet.features["sui:signPersonalMessage"].signPersonalMessage({
-          message: new TextEncoder().encode(payload),
+        const res = await feat.signPersonalMessage({
+          message: new TextEncoder().encode(text),
           account: activeAccount,
         });
-        const bytes = b64ToBytes(res.signature);
-        const scheme =
-          bytes.length >= 3309 ? "Post-Quantique (ML-DSA-65)" :
-          bytes.length === 97 ? "Classique Ed25519" :
-          bytes.length === 98 ? "Classique Secp256k1/r1" : "Autre";
+        const bin = atob(res.signature);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const scheme = bytes.length >= 3309 ? "ML-DSA-65 (Post-Quantique)" : `Autre (${bytes.length} octets)`;
 
-        document.getElementById("schemeVal").textContent = scheme;
-        document.getElementById("lenVal").textContent = `${bytes.length} octets`;
-        document.getElementById("flagVal").textContent = bytes.length ? "0x" + bytes[0].toString(16).padStart(2, "0") : "n/a";
-        document.getElementById("sigOut").textContent = res.signature;
-        document.getElementById("sigResults").classList.remove("hidden");
-        copyBtn.classList.remove("hidden");
-        setStatus(st, "Signature générée avec contexte anti-rejeu.", "ok");
+        sigBox.textContent = `Schéma: ${scheme}\nTaille: ${bytes.length} octets\nFlag: 0x${(bytes[0] || 0).toString(16).padStart(2, "0")}\nBase64: ${res.signature}`;
+        sigBox.classList.remove("hidden");
+        setStatus(st, "Signature générée.", "ok");
       } catch (err) {
-        setStatus(st, `Échec de signature : ${err?.message || "annulé"}`, "err");
-      } finally {
-        busy = false;
-        signBtn.disabled = !activeAccount;
+        setStatus(st, `Signature annulée ou refusée : ${err?.message || err}`, "err");
       }
-    });
+    }
 
-    copyBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(document.getElementById("sigOut").textContent);
-      setStatus(document.getElementById("signStatus"), "Signature copiée.", "ok");
+    signBtn.addEventListener("click", () => signText(document.getElementById("msgInput").value.trim()));
+    challengeBtn.addEventListener("click", () => {
+      const nonce = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      signText(`Devnet challenge | origin=${location.origin} | nonce=${nonce} | ts=${Date.now()}`);
     });
-
-    isSecureContextOk();
   </script>
 </body>
 </html>
