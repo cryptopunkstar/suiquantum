@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sui Devnet · Testeur de signature Post-Quantique (ML-DSA-65)</title>
+  <style>
+    :root {
+      --sui-abyss: #030F1C;
+      --sui-surface: rgba(12, 25, 44, 0.82);
+      --sui-surface-solid: #0c192c;
+      --sui-border: rgba(77, 162, 255, 0.24);
+      --sui-text: #eef5ff;
+      --sui-muted: #98b0cf;
+      --sui-blue: #4DA2FF;
+      --sui-blue-bright: #7abaff;
+      --sui-pink: #FE8BC2;
+      --sui-ok: #2dd4bf;
+      --sui-warn: #fbbf24;
+      --sui-err: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--sui-abyss);
+      color: var(--sui-text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 28px 16px 72px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Grille & halos animés en arrière-plan */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(77, 162, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(77, 162, 255, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at 50% 20%, #000 35%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-blue {
+      width: 380px;
+      height: 380px;
+      top: -120px;
+      right: -80px;
+      background: var(--sui-blue);
+    }
+
+    .orb-pink {
+      width: 320px;
+      height: 320px;
+      bottom: -100px;
+      left: -80px;
+      background: var(--sui-pink);
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-28px, 34px) scale(1.12); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: var(--sui-surface);
+      border: 1px solid var(--sui-border);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sui-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sui-blue), var(--sui-pink));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(77, 162, 255, 0.35);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sui-mark:hover { transform: rotate(-6deg) scale(1.06); }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #ffffff, var(--sui-blue-bright), var(--sui-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { color: var(--sui-muted); font-size: 0.88rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(77, 162, 255, 0.14);
+      color: var(--sui-blue-bright);
+      border: 1px solid rgba(77, 162, 255, 0.4);
+    }
+
+    .badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sui-ok);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .card {
+      background: var(--sui-surface);
+      border: 1px solid var(--sui-border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(254, 139, 194, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sui-blue), #2b7de9);
+      color: #03101e;
+      box-shadow: 0 6px 20px rgba(77, 162, 255, 0.32);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 8px 26px rgba(254, 139, 194, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--sui-text);
+      border: 1px solid var(--sui-border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: rgba(77, 162, 255, 0.16); }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(3, 15, 28, 0.78);
+      border: 1px solid var(--sui-border);
+      color: var(--sui-text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+      margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--sui-pink);
+      box-shadow: 0 0 0 3px rgba(254, 139, 194, 0.18);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      animation: popIn 0.3s ease;
+    }
+
+    .stat {
+      background: rgba(3, 15, 28, 0.65);
+      border: 1px solid var(--sui-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--sui-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-value { font-size: 0.94rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); word-break: break-all; }
+
+    .mono-box {
+      background: rgba(3, 15, 28, 0.85);
+      border: 1px solid var(--sui-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: #cfe4ff;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      display: none;
+      animation: popIn 0.25s ease;
+    }
+    .status.show { display: block; }
+    .status.ok { background: rgba(45, 212, 191, 0.14); border: 1px solid rgba(45, 212, 191, 0.4); color: #99f6e4; }
+    .status.warn { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); color: #fde68a; }
+    .status.err { background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; }
+
+    .steps { display: grid; gap: 12px; }
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: rgba(3, 15, 28, 0.65);
+      border: 1px solid var(--sui-border);
+      border-radius: 12px;
+      padding: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .step:hover { transform: translateX(4px); border-color: var(--sui-blue); }
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--sui-blue), var(--sui-pink));
+      color: #03101e;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+    .step p { color: var(--sui-muted); font-size: 0.88rem; margin-top: 2px; }
+
+    a { color: var(--sui-blue-bright); }
+    a:hover { color: var(--sui-pink); }
+    .hidden { display: none; }
+    .small { font-size: 0.83rem; color: var(--sui-muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .badge .dot, .card, .step, button { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="orb orb-blue" aria-hidden="true"></div>
+  <div class="orb orb-pink" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand-lockup">
+        <div class="sui-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C12 2.5 5.5 10.6 5.5 15.2C5.5 18.9 8.4 21.5 12 21.5C15.6 21.5 18.5 18.9 18.5 15.2C18.5 10.6 12 2.5 12 2.5Z" fill="#030F1C"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Sui Post-Quantum · ML-DSA-65</h1>
+          <p class="subtitle">Connexion Slush sur <strong>Sui Devnet</strong> &amp; inspection de signature.</p>
+        </div>
+      </div>
+      <span class="badge"><span class="dot"></span>Devnet actif</span>
+    </header>
+
+    <section class="card">
+      <h2>1. Connexion Slush</h2>
+      <div class="row">
+        <button id="connectBtn" class="btn-primary">Connecter Slush</button>
+        <button id="disconnectBtn" class="btn-danger hidden">Déconnecter</button>
+        <span id="walletHint" class="small">Recherche d’un wallet compatible Wallet Standard...</span>
+      </div>
+
+      <div id="accountInfo" class="stats-grid hidden">
+        <div class="stat">
+          <div class="stat-label">Wallet</div>
+          <div class="stat-value" id="walletName">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Adresse</div>
+          <div class="stat-value" id="accountAddress">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Réseaux</div>
+          <div class="stat-value" id="accountChains">-</div>
+        </div>
+      </div>
+      <div id="connectStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Tester une signature post-quantique</h2>
+      <p class="small" style="margin-bottom: 10px;">
+        Signe un message personnel sur Devnet. Les signatures classiques sont compactes (~64 octets bruts), tandis que <strong>ML-DSA-65</strong> produit une signature de <strong>3 309 octets</strong>.
+      </p>
+      <textarea id="messageInput" rows="3">Test de signature post-quantique ML-DSA-65 sur Sui Devnet !</textarea>
+      <div class="row">
+        <button id="signBtn" class="btn-primary" disabled>Signer avec Slush</button>
+        <button id="copySigBtn" class="btn-secondary hidden">Copier la signature</button>
+      </div>
+      <div id="signStatus" class="status"></div>
+
+      <div id="sigResults" class="hidden">
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-label">Schéma détecté</div>
+            <div class="stat-value" id="detectedScheme">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Taille décodée</div>
+            <div class="stat-value" id="sigByteLen">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Octet de flag</div>
+            <div class="stat-value" id="sigFlag">-</div>
+          </div>
+        </div>
+        <div class="small" style="margin-top: 12px;">Signature Base64 :</div>
+        <div id="sigOutput" class="mono-box"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Mini-tutoriel : Slush, Mode développeur &amp; Faucet Devnet</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Installer Slush</strong>
+            <p>
+              Installe l’extension officielle depuis le Chrome Web Store :
+              <a href="https://chromewebstore.google.com/detail/slush-%E2%80%94-a-sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil" target="_blank" rel="noopener noreferrer">Slush — A Sui Wallet</a>.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Activer le Mode développeur</strong>
+            <p>Ouvre Slush → <strong>Paramètres</strong> → active <strong>Developer Mode</strong> pour débloquer les options expérimentales et comptes post-quantiques.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Passer sur Sui Devnet</strong>
+            <p>Dans <strong>Paramètres → Réseau</strong>, sélectionne <strong>Devnet</strong> (<code>sui:devnet</code>) et choisis ton compte de test.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <strong>Réclamer des SUI sur le Faucet</strong>
+            <p>
+              Copie ton adresse Devnet puis demande des jetons gratuits sur
+              <a href="https://faucet.sui.io/?network=devnet" target="_blank" rel="noopener noreferrer">faucet.sui.io/?network=devnet</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const registeredWallets = [];
+    let activeWallet = null;
+    let activeAccount = null;
+
+    const connectBtn = document.getElementById("connectBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const walletHint = document.getElementById("walletHint");
+    const accountInfo = document.getElementById("accountInfo");
+    const connectStatus = document.getElementById("connectStatus");
+    const signBtn = document.getElementById("signBtn");
+    const copySigBtn = document.getElementById("copySigBtn");
+    const signStatus = document.getElementById("signStatus");
+    const sigResults = document.getElementById("sigResults");
+
+    function showStatus(el, msg, type) {
+      el.textContent = msg;
+      el.className = `status show ${type}`;
+    }
+
+    function addWallet(wallet) {
+      if (!wallet || !wallet.name) return;
+      if (!registeredWallets.some((w) => w.name === wallet.name)) {
+        registeredWallets.push(wallet);
+        updateWalletHint();
+      }
+    }
+
+    function findSlushWallet() {
+      return (
+        registeredWallets.find((w) => w.name.toLowerCase().includes("slush")) ||
+        registeredWallets.find((w) => w.features && w.features["sui:signPersonalMessage"]) ||
+        null
+      );
+    }
+
+    function updateWalletHint() {
+      const slush = findSlushWallet();
+      if (slush) walletHint.textContent = `Détecté : ${slush.name}`;
+      else if (registeredWallets.length) walletHint.textContent = `${registeredWallets.length} wallet(s) détecté(s).`;
+      else walletHint.textContent = "Slush non détecté. Vérifie l’extension et sers la page en http:// ou https://.";
+    }
+
+    window.addEventListener("wallet-standard:register-wallet", (event) => {
+      event.detail({ register: addWallet });
+    });
+
+    function requestWallets() {
+      window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: { register: addWallet } }));
+      setTimeout(updateWalletHint, 500);
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      const wallet = findSlushWallet();
+      if (!wallet) {
+        showStatus(connectStatus, "Slush Wallet introuvable sur cette page.", "err");
+        return;
+      }
+      try {
+        const res = await wallet.features["standard:connect"].connect();
+        if (!res.accounts?.length) throw new Error("Aucun compte retourné.");
+        activeWallet = wallet;
+        activeAccount = res.accounts[0];
+
+        document.getElementById("walletName").textContent = wallet.name;
+        document.getElementById("accountAddress").textContent = activeAccount.address;
+        document.getElementById("accountChains").textContent = (activeAccount.chains || []).join(", ") || "inconnu";
+
+        accountInfo.classList.remove("hidden");
+        disconnectBtn.classList.remove("hidden");
+        connectBtn.textContent = "Connecté";
+        connectBtn.disabled = true;
+        signBtn.disabled = false;
+
+        const isDevnet = (activeAccount.chains || []).includes("sui:devnet");
+        showStatus(
+          connectStatus,
+          isDevnet ? "Connecté à Slush sur Devnet." : "Connecté. Vérifie que Devnet est actif dans Slush.",
+          isDevnet ? "ok" : "warn"
+        );
+      } catch (err) {
+        showStatus(connectStatus, `Connexion échouée : ${err.message || err}`, "err");
+      }
+    });
+
+    disconnectBtn.addEventListener("click", async () => {
+      try { await activeWallet?.features?.["standard:disconnect"]?.disconnect(); } catch (_) {}
+      activeWallet = null;
+      activeAccount = null;
+      accountInfo.classList.add("hidden");
+      disconnectBtn.classList.add("hidden");
+      sigResults.classList.add("hidden");
+      copySigBtn.classList.add("hidden");
+      connectBtn.textContent = "Connecter Slush";
+      connectBtn.disabled = false;
+      signBtn.disabled = true;
+      showStatus(connectStatus, "Déconnecté.", "warn");
+    });
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    signBtn.addEventListener("click", async () => {
+      if (!activeWallet || !activeAccount) return;
+      const text = document.getElementById("messageInput").value.trim();
+      if (!text) return showStatus(signStatus, "Entre un message à signer.", "warn");
+
+      const feature = activeWallet.features["sui:signPersonalMessage"] || activeWallet.features["sui:signMessage"];
+      if (!feature) return showStatus(signStatus, "Signature personnelle non supportée.", "err");
+
+      try {
+        const res = await feature.signPersonalMessage({
+          message: new TextEncoder().encode(text),
+          account: activeAccount,
+        });
+        const decoded = base64ToBytes(res.signature);
+        const flagHex = decoded.length ? "0x" + decoded[0].toString(16).padStart(2, "0") : "n/a";
+
+        let scheme = "Autre / Personnalisé";
+        if (decoded.length >= 3309) scheme = "Post-Quantique (ML-DSA-65)";
+        else if (decoded.length === 97) scheme = "Classique Ed25519";
+        else if (decoded.length === 98) scheme = "Classique Secp256k1/r1";
+        else if (decoded.length > 120) scheme = "zkLogin / Multisig";
+
+        document.getElementById("detectedScheme").textContent = scheme;
+        document.getElementById("sigByteLen").textContent = `${decoded.length} octets`;
+        document.getElementById("sigFlag").textContent = flagHex;
+        document.getElementById("sigOutput").textContent = res.signature;
+
+        sigResults.classList.remove("hidden");
+        copySigBtn.classList.remove("hidden");
+        showStatus(
+          signStatus,
+          decoded.length >= 3309
+            ? "Signature post-quantique ML-DSA-65 détectée."
+            : `Signé (${decoded.length} octets). Passe sur un compte ML-DSA-65 dans Slush pour tester le format PQ.`,
+          decoded.length >= 3309 ? "ok" : "warn"
+        );
+      } catch (err) {
+        showStatus(signStatus, `Signature annulée ou échouée : ${err.message || err}`, "err");
+      }
+    });
+
+    copySigBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("sigOutput").textContent);
+      showStatus(signStatus, "Signature copiée.", "ok");
+    });
+
+    requestWallets();
+  </script>
+</body>
+</html>
